@@ -29,3 +29,17 @@ export const validateParams = (schema: z.ZodType) => {
     next();
   };
 };
+
+export const validateQuery = (schema: z.ZodType) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Invalid query parameters",
+        details: result.error.issues,
+      });
+    }
+    res.locals.query = result.data;
+    next();
+  };
+};
