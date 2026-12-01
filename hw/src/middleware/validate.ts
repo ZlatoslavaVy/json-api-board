@@ -7,7 +7,7 @@ export const validateBody = (schema: z.ZodType) => {
 
     if (!result.success) {
       return res.status(400).json({
-        message: "Validation failed",
+        error: "Validation failed",
         details: result.error.issues,
       });
     }
