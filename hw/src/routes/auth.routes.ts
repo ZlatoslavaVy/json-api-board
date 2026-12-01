@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { validateBody } from "../middleware/validate.ts";
-// import authenticate from "../middleware/authenticate.ts";
+import authenticate from "../middleware/authenticate.ts";
 
 import {
   registerSchema,
@@ -19,8 +19,8 @@ authRouter.post("/login", validateBody(loginSchema), login);
 
 authRouter.post("/refresh", validateBody(refreshSchema), refresh);
 
-// authRouter.get("/me")
+authRouter.get("/me", authenticate, getMe);
 
-// authRouter.post("/logout")
+authRouter.post("/logout", authenticate, logout);
 
 export default authRouter;
