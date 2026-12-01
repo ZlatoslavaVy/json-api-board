@@ -1,0 +1,13 @@
+import type { Request, Response } from "express";
+
+export const register = async (req: Request, res: Response) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const login = async (req: Request, res: Response) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const refresh = async (req: Request, res: Response) => {
+  res.status(501).json({ message: "Not implemented" });
+};
