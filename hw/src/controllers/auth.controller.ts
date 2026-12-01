@@ -11,3 +11,11 @@ export const login = async (req: Request, res: Response) => {
 export const refresh = async (req: Request, res: Response) => {
   res.status(501).json({ message: "Not implemented" });
 };
+
+export const logout = async (req: Request, res: Response) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const getMe = async (req: Request, res: Response) => {
+  res.status(501).json({ message: "Not implemented" });
+};

@@ -9,7 +9,13 @@ import {
   refreshSchema,
 } from "../validators/auth.validator.ts";
 
-import { register, login, refresh } from "../controllers/auth.controller.ts";
+import {
+  register,
+  login,
+  refresh,
+  getMe,
+  logout,
+} from "../controllers/auth.controller.ts";
 
 const authRouter = Router();
 
