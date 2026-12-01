@@ -1,0 +1,36 @@
+import type { Request, Response } from "express";
+
+export const allAnnouncementsController = async (
+  req: Request,
+  res: Response,
+) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const getAnnouncementController = async (
+  req: Request,
+  res: Response,
+) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const createAnnouncementController = async (
+  req: Request,
+  res: Response,
+) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const updateAnnouncementController = async (
+  req: Request,
+  res: Response,
+) => {
+  res.status(501).json({ message: "Not implemented" });
+};
+
+export const deleteAnnouncementController = async (
+  req: Request,
+  res: Response,
+) => {
+  res.status(501).json({ message: "Not implemented" });
+};

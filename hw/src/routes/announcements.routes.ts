@@ -6,10 +6,10 @@ import {
 
 const router = Router();
 
-// router.get("/");
-// router.get("/:id");
-// router.post("/");
-// router.patch("/:id");
-// router.delete("/:id");
+// router.get("/", allAnnouncementsController);
+// router.get("/:id", getAnnouncementController);
+// router.post("/", createAnnouncementController);
+// router.patch("/:id", updateAnnouncementController);
+// router.delete("/:id", deleteAnnouncementController);
 
 export default router;
