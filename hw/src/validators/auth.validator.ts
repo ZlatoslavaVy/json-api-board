@@ -7,6 +7,8 @@ export const registerSchema = z.object({
   name: z.string().min(2),
 });
 
+export type RegisterBody = z.infer<typeof registerSchema>;
+
 export const loginSchema = z.object({
   username: z.string().min(3).max(30),
   password: z.string().min(6),
