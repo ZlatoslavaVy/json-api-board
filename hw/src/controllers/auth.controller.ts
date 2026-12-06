@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../../prisma/client.ts";
-import { RegisterBody } from "../validators/auth.validator.ts";
+import { RegisterBody, LoginBody } from "../validators/auth.validator.ts";
 
 const generateTokens = (userId: number) => {
   const accessToken = jwt.sign(
@@ -27,7 +27,9 @@ export const register = async (req: Request, res: Response) => {
   if (existingUser) {
     return res.status(409).json({ error: "Username or email already taken" });
   }
+
   const hashedPassword = await bcrypt.hash(password, 10);
+
   const user = await prisma.user.create({
     data: {
       username,
@@ -37,14 +39,61 @@ export const register = async (req: Request, res: Response) => {
     },
   });
   const { accessToken, refreshToken } = generateTokens(user.id);
-  return res.status(201).json({ accessToken, refreshToken });
+  await prisma.refreshToken.create({
+    data: { token: refreshToken, userId: user.id },
+  });
+  return res.status(201).json({
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+    },
+    accessToken,
+    refreshToken,
+  });
 };
 
 export const login = async (req: Request, res: Response) => {
-  res.status(501).json({ message: "Not implemented" });
+  const { username, password } = req.body as LoginBody;
+
+  const user = await prisma.user.findUnique({
+    where: { username },
+  });
+
+  const isPasswordValid = user
+    ? await bcrypt.compare(password, user.password)
+    : false;
+
+  if (!user || !isPasswordValid) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+
+  const { accessToken, refreshToken } = generateTokens(user.id);
+
+  await prisma.refreshToken.deleteMany({
+    where: { userId: user.id },
+  });
+
+  await prisma.refreshToken.create({
+    data: { token: refreshToken, userId: user.id },
+  });
+
+  res.status(200).json({
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      name: user.name,
+    },
+    accessToken,
+    refreshToken,
+  });
 };
 
 export const refresh = async (req: Request, res: Response) => {
+  const { refreshToken } = req.body;
+
   res.status(501).json({ message: "Not implemented" });
 };
 
