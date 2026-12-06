@@ -3,13 +3,14 @@ import {
   getAnnouncementsQuerySchema,
   announcementIdSchema,
 } from "../validators/announcements.validator.ts";
+import authenticate from "../middleware/authenticate.ts";
 
-const router = Router();
+const announcementsRouter = Router();
 
-// router.get("/", allAnnouncementsController);
-// router.get("/:id", getAnnouncementController);
-// router.post("/", createAnnouncementController);
-// router.patch("/:id", updateAnnouncementController);
-// router.delete("/:id", deleteAnnouncementController);
+announcementsRouter.get("/", allAnnouncementsController);
+announcementsRouter.get("/:id", getAnnouncementController);
+announcementsRouter.post("/", authenticate, createAnnouncementController);
+announcementsRouter.patch("/:id", authenticate, updateAnnouncementController);
+announcementsRouter.delete("/:id", authenticate, deleteAnnouncementController);
 
-export default router;
+export default announcementsRouter;
