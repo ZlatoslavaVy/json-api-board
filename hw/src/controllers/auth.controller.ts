@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../../prisma/client.ts";
-import { RegisterBody, LoginBody } from "../validators/auth.validator.ts";
+import type { RegisterBody, LoginBody } from "../validators/auth.validator.ts";
 
 const generateTokens = (userId: number) => {
   const accessToken = jwt.sign(
@@ -13,7 +13,7 @@ const generateTokens = (userId: number) => {
   const refreshToken = jwt.sign(
     { sub: String(userId) },
     process.env.JWT_SECRET as string,
-    { expiresIn: "7d" },
+    { expiresIn: "7d", jwtid: crypto.randomUUID() },
   );
   return { accessToken, refreshToken };
 };
@@ -94,7 +94,32 @@ export const login = async (req: Request, res: Response) => {
 export const refresh = async (req: Request, res: Response) => {
   const { refreshToken } = req.body;
 
-  res.status(501).json({ message: "Not implemented" });
+  try {
+    jwt.verify(refreshToken, process.env.JWT_SECRET as string);
+  } catch {
+    return res.status(401).json({ error: "Invalid refresh token" });
+  }
+
+  const storedToken = await prisma.refreshToken.findUnique({
+    where: { token: refreshToken },
+  });
+  if (!storedToken) {
+    return res.status(401).json({ error: "Invalid refresh token" });
+  }
+
+  const tokens = generateTokens(storedToken.userId);
+
+  await prisma.refreshToken.delete({
+    where: { token: refreshToken },
+  });
+  await prisma.refreshToken.create({
+    data: { token: tokens.refreshToken, userId: storedToken.userId },
+  });
+
+  return res.status(200).json({
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  });
 };
 
 export const logout = async (req: Request, res: Response) => {
