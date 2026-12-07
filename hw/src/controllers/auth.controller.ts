@@ -123,9 +123,25 @@ export const refresh = async (req: Request, res: Response) => {
 };
 
 export const logout = async (req: Request, res: Response) => {
-  res.status(501).json({ message: "Not implemented" });
+  await prisma.refreshToken.deleteMany({
+    where: { userId: Number(req.user?.sub) },
+  });
+  return res.status(204).end();
 };
 
 export const getMe = async (req: Request, res: Response) => {
-  res.status(501).json({ message: "Not implemented" });
+  const user = await prisma.user.findUnique({
+    where: { id: Number(req.user?.sub) },
+    select: {
+      id: true,
+      username: true,
+      email: true,
+      name: true,
+      createdAt: true,
+    },
+  });
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  return res.json(user);
 };
