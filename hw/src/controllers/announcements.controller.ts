@@ -1,4 +1,9 @@
 import type { Request, Response } from "express";
+import prisma from "../../prisma/client.ts";
+import type {
+  PostAnnouncementsBody,
+  PatchAnnouncementsIdBody,
+} from "../validators/announcements.validator.ts";
 
 export const allAnnouncementsController = async (
   req: Request,
