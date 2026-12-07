@@ -17,8 +17,14 @@ export const postAnnouncementsSchema = z.object({
   category: z.enum(["sale", "service", "job", "other"]),
 });
 
-export const patchAnnounpostAnnouncementsSchemacementsIdSchema = postAnnouncementsSchema
+export type PostAnnouncementsBody = z.infer<typeof postAnnouncementsSchema>;
+
+export const patchAnnouncementsIdSchema = postAnnouncementsSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     error: "At least one field is required",
   });
+
+export type PatchAnnouncementsIdBody = z.infer<
+  typeof patchAnnouncementsIdSchema
+>;
