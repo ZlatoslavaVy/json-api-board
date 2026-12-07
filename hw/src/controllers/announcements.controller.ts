@@ -23,7 +23,26 @@ export const createAnnouncementController = async (
   req: Request,
   res: Response,
 ) => {
-  res.status(501).json({ message: "Not implemented" });
+  const { title, description, price, category } =
+    req.body as PostAnnouncementsBody;
+
+  const userId = Number(req.user?.sub);
+
+  const announcement = await prisma.announcement.create({
+    data: {
+      title,
+      description,
+      price,
+      category,
+      userId,
+    },
+    include: {
+      user: {
+        select: { id: true, username: true, email: true, name: true },
+      },
+    },
+  });
+  return res.status(201).json(announcement);
 };
 
 export const updateAnnouncementController = async (
