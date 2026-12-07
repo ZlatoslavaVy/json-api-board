@@ -9,3 +9,16 @@ export const getAnnouncementsQuerySchema = z.object({
 export const announcementIdSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
+
+export const postAnnouncementsSchema = z.object({
+  title: z.string().min(5).max(50),
+  description: z.string().min(10),
+  price: z.number().positive(),
+  category: z.enum(["sale", "service", "job", "other"]),
+});
+
+export const patchAnnounpostAnnouncementsSchemacementsIdSchema = postAnnouncementsSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    error: "At least one field is required",
+  });
