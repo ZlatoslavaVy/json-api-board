@@ -16,13 +16,25 @@ const authenticate = (req: Request, res: Response, next: NextFunction) => {
     return res.status(401).json({ error: "Token not provided" });
   }
 
-  const token = authHeader.split(" ")[1];
+  const token = authHeader.slice("Bearer ".length).trim();
+  if (!token) {
+    return res.status(401).json({ error: "Token not provided" });
+  }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    req.user = decoded as jwt.JwtPayload;
+
+    if (
+      typeof decoded === "string" ||
+      decoded.type !== "success" ||
+      !decoded.sub
+    ) {
+      return res.status(401).json({ error: "Invalis or expired token" });
+    }
+
+    req.user = decoded;
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ error: "Invalid or expired token" });
   }
 };
