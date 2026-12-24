@@ -9,6 +9,10 @@ import { generateOpenApiDocument } from "./src/openapi.ts";
 import authRouter from "./src/routes/auth.routes.ts";
 import announcementsRouter from "./src/routes/announcements.routes.ts";
 
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is not set. Add it to the .env file.");
+}
+
 const app = express();
 
 app.use(express.json());
