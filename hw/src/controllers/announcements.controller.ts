@@ -1,15 +1,79 @@
 import type { Request, Response } from "express";
 import prisma from "../../prisma/client.ts";
-import type {
-  PostAnnouncementsBody,
-  PatchAnnouncementsIdBody,
+import type { Prisma } from "../../generated/prisma/client.ts";
+import {
+  PER_PAGE,
+  type AnnouncementIdParams,
+  type GetAnnouncementsQuery,
+  type PatchAnnouncementsIdBody,
+  type PostAnnouncementsBody,
 } from "../validators/announcements.validator.ts";
 
+const announcementSelect = {
+  id: true,
+  title: true,
+  description: true,
+  price: true,
+  category: true,
+  createdAt: true,
+  updatedAt: true,
+  user: {
+    select: { id: true, username: true, email: true, name: true },
+  },
+} as const;
+
+async function ensureOwnership(
+  id: number,
+  userId: number,
+  res: Response,
+): Promise<boolean> {
+  const existing = await prisma.announcement.findUnique({
+    where: { id },
+    select: { userId: true },
+  });
+
+  if (!existing) {
+    res.status(404).json({ error: "Announcement not found" });
+    return false;
+  }
+
+  if (existing.userId !== userId) {
+    res.status(403).json({ error: "Access denied" });
+    return false;
+  }
+
+  return true;
+}
+
 export const allAnnouncementsController = async (
-  req: Request,
+  _req: Request,
   res: Response,
 ) => {
-  res.status(501).json({ message: "Not implemented" });
+  const { search, sort, page } = res.locals.query as GetAnnouncementsQuery;
+  const where: Prisma.AnnouncementWhereInput = search
+    ? { title: { contains: search, mode: "insensitive" } }
+    : {};
+  const direction = sort === "oldest" ? "asc" : "desc";
+
+  const [data, total] = await prisma.$transaction([
+    prisma.announcement.findMany({
+      where,
+      select: announcementSelect,
+      orderBy: [{ createdAt: direction }, { id: direction }],
+      skip: (page - 1) * PER_PAGE,
+      take: PER_PAGE,
+    }),
+    prisma.announcement.count({ where }),
+  ]);
+  return res.status(200).json({
+    data,
+    pagination: {
+      total,
+      page,
+      totalPages: Math.ceil(total / PER_PAGE),
+      perPage: PER_PAGE,
+    },
+  });
 };
 
 export const getAnnouncementController = async (
