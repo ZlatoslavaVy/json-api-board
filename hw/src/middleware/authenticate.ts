@@ -26,10 +26,10 @@ const authenticate = (req: Request, res: Response, next: NextFunction) => {
 
     if (
       typeof decoded === "string" ||
-      decoded.type !== "success" ||
+      decoded.type !== "access" ||
       !decoded.sub
     ) {
-      return res.status(401).json({ error: "Invalis or expired token" });
+      return res.status(401).json({ error: "Invalid or expired token" });
     }
 
     req.user = decoded;
