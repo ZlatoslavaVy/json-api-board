@@ -1,5 +1,8 @@
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import { Category } from "../../generated/prisma/enums.ts";
+
+extendZodWithOpenApi(z);
 
 export const PER_PAGE = 10;
 // обмеження MAX_DB_INT для id (захист від 500 при великих числах у URL)
