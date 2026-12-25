@@ -30,7 +30,7 @@ announcementsRouter.get(
 announcementsRouter.get(
   "/:id",
   validateParams(announcementIdSchema),
-  getAnnouncementController.apply,
+  getAnnouncementController,
 );
 announcementsRouter.post(
   "/",
