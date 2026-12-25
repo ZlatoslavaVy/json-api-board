@@ -65,6 +65,7 @@ export const allAnnouncementsController = async (
     }),
     prisma.announcement.count({ where }),
   ]);
+
   return res.status(200).json({
     data,
     pagination: {
@@ -77,10 +78,21 @@ export const allAnnouncementsController = async (
 };
 
 export const getAnnouncementController = async (
-  req: Request,
+  _req: Request,
   res: Response,
 ) => {
-  res.status(501).json({ message: "Not implemented" });
+  const { id } = res.locals.params as AnnouncementIdParams;
+
+  const announcement = await prisma.announcement.findUnique({
+    where: { id },
+    select: announcementSelect,
+  });
+
+  if (!announcement) {
+    return res.status(404).json({ error: "Announcement not found" });
+  }
+
+  return res.status(200).json(announcement);
 };
 
 export const createAnnouncementController = async (
@@ -90,22 +102,17 @@ export const createAnnouncementController = async (
   const { title, description, price, category } =
     req.body as PostAnnouncementsBody;
 
-  const userId = Number(req.user?.sub);
-
   const announcement = await prisma.announcement.create({
     data: {
       title,
       description,
       price,
       category,
-      userId,
+      userId: Number(req.user!.sub),
     },
-    include: {
-      user: {
-        select: { id: true, username: true, email: true, name: true },
-      },
-    },
+    select: announcementSelect,
   });
+
   return res.status(201).json(announcement);
 };
 
@@ -113,42 +120,31 @@ export const updateAnnouncementController = async (
   req: Request,
   res: Response,
 ) => {
-  const { id } = res.locals.params as { id: number };
-  const { title, description, price, category } =
-    req.body as PatchAnnouncementsIdBody;
-  const announcement = await prisma.announcement.findUnique({
-    where: { id },
-  });
-  if (!announcement) {
-    return res.status(404).json({ message: "Announcement not found" });
-  }
-  if (announcement.userId !== Number(req.user?.sub)) {
-    return res.status(403).json({ error: "Access denied" });
-  }
+  const { id } = res.locals.params as AnnouncementIdParams;
+  const data = req.body as PatchAnnouncementsIdBody;
+
+  const allowed = await ensureOwnership(id, Number(req.user!.sub), res);
+  if (!allowed) return;
+
   const updated = await prisma.announcement.update({
     where: { id },
-    data: {
-      title,
-      description,
-      price,
-      category,
-      include: {
-        user: {
-          select: {},
-          id: true,
-          username: true,
-          email: true,
-          name: true,
-        },
-      },
-    },
+    data,
+    select: announcementSelect,
   });
-  res.status(200).json(updated);
+
+  return res.status(200).json(updated);
 };
 
 export const deleteAnnouncementController = async (
   req: Request,
   res: Response,
 ) => {
-  res.status(501).json({ message: "Not implemented" });
+  const { id } = res.locals.params as AnnouncementIdParams;
+
+  const allowed = await ensureOwnership(id, Number(req.user!.sub), res);
+  if (!allowed) return;
+
+  await prisma.announcement.delete({ where: { id } });
+
+  return res.status(204).end();
 };

@@ -5,21 +5,51 @@ import {
   postAnnouncementsSchema,
   patchAnnouncementsIdSchema,
 } from "../validators/announcements.validator.ts";
+import {
+  allAnnouncementsController,
+  getAnnouncementController,
+  createAnnouncementController,
+  updateAnnouncementController,
+  deleteAnnouncementController,
+} from "../controllers/announcements.controller.ts";
 import authenticate from "../middleware/authenticate.ts";
-import { updateAnnouncementController } from "../controllers/announcements.controller.ts";
-import { validateBody } from "../middleware/validate.ts";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../middleware/validate.ts";
 
 const announcementsRouter = Router();
 
-// announcementsRouter.get("/", allAnnouncementsController);
-// announcementsRouter.get("/:id", getAnnouncementController);
-// announcementsRouter.post("/", authenticate, createAnnouncementController);
+announcementsRouter.get(
+  "/",
+  validateQuery(getAnnouncementsQuerySchema),
+  allAnnouncementsController,
+);
+
+announcementsRouter.get(
+  "/:id",
+  validateParams(announcementIdSchema),
+  getAnnouncementController.apply,
+);
+announcementsRouter.post(
+  "/",
+  authenticate,
+  validateBody(postAnnouncementsSchema),
+  createAnnouncementController,
+);
 announcementsRouter.patch(
   "/:id",
   authenticate,
+  validateParams(announcementIdSchema),
   validateBody(patchAnnouncementsIdSchema),
   updateAnnouncementController,
 );
-// announcementsRouter.delete("/:id", authenticate, deleteAnnouncementController);
+announcementsRouter.delete(
+  "/:id",
+  authenticate,
+  validateParams(announcementIdSchema),
+  deleteAnnouncementController,
+);
 
 export default announcementsRouter;
